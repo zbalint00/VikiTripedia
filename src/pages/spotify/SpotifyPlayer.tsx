@@ -62,7 +62,11 @@ const wrapper = css`
   z-index: 1000;
   right: 20px;
   bottom: 20px;
+  box-sizing: border-box;
   width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px;
   border: 1px solid rgba(115, 77, 52, 0.14);
   border-radius: 18px;
@@ -74,9 +78,18 @@ const wrapper = css`
 
   @media (max-width: 760px) {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     width: calc(100vw - 24px);
-    box-sizing: border-box;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  @media (max-width: 380px) {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    padding: 10px;
   }
 `;
 
@@ -146,12 +159,22 @@ const controls = css`
   justify-content: center;
   gap: 18px;
   margin-top: 12px;
+
+  @media (max-width: 760px) {
+    gap: clamp(12px, 5vw, 22px);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 380px) {
+    gap: 12px;
+  }
 `;
 
 const controlButton = css`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 34px;
   width: 34px;
   height: 34px;
   padding: 0;
@@ -161,6 +184,7 @@ const controlButton = css`
   color: #76533d;
   font-size: 19px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 
   &:hover {
     background: #f0e5da;
@@ -170,17 +194,31 @@ const controlButton = css`
     opacity: 0.4;
     cursor: not-allowed;
   }
+
+  @media (max-width: 380px) {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+  }
 `;
 
 const playButton = css`
   width: 42px;
   height: 42px;
+  flex-basis: 42px;
   background: #80583e;
   color: white;
   font-size: 19px;
 
   &:hover {
     background: #68452f;
+  }
+
+  @media (max-width: 380px) {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
   }
 `;
 
@@ -193,24 +231,34 @@ const progressRow = css`
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   margin-top: 12px;
   color: #987e69;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+
+  span {
+    flex: 0 0 auto;
+  }
 `;
 
 const progress = css`
-  flex: 1;
-  height: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 5px;
   accent-color: #936342;
   cursor: pointer;
+  touch-action: pan-y;
 `;
 
 const bottomRow = css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
   margin-top: 10px;
 `;
 
@@ -228,9 +276,64 @@ const smallButton = css`
   }
 `;
 
+const collapsedLauncher = css`
+  position: fixed;
+  z-index: 1001;
+  right: 20px;
+  bottom: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 46px;
+  padding: 0 18px;
+
+  border: 1px solid rgba(115, 77, 52, 0.2);
+  border-radius: 24px;
+
+  background: #80583e;
+  color: white;
+
+  box-shadow: 0 6px 24px rgba(67, 43, 27, 0.24);
+
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+
+  &:hover {
+    background: #68452f;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  @media (max-width: 760px) {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
 const volume = css`
   width: 76px;
+  max-width: 25vw;
   accent-color: #936342;
+  cursor: pointer;
 `;
 
 function formatTime(ms: number): string {
@@ -539,11 +642,13 @@ export default function SpotifyPlayer() {
   if (!showPlayer) {
     return (
       <button
-        className={smallButton}
+        type="button"
+        className={collapsedLauncher}
         onClick={() => setShowPlayer(true)}
         aria-label="Spotify lejátszó megnyitása"
       >
-        ♫ Zenelejátszó
+        <span aria-hidden="true">♫</span>
+        Zenelejátszó
       </button>
     );
   }
@@ -698,7 +803,14 @@ export default function SpotifyPlayer() {
               Playlist indítása
             </button>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                flexShrink: 0,
+              }}
+            >
               <span className={status}>Vol.</span>
               <input
                 className={volume}
