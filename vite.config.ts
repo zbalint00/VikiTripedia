@@ -8,5 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
   ],
-  base: '/VikiTripedia/'
+  base: '/VikiTripedia/',
+    server: {
+    host: '127.0.0.1',
+  },
 })

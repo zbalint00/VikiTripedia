@@ -79,7 +79,7 @@ const heroText = css`
 
 const heroLabel = css`
   margin: 0 0 8px;
-  color: ${t.mutedFg};
+  color: #FFF;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -93,7 +93,7 @@ const heroLabel = css`
 
 const heroTitle = css`
   margin: 0 0 12px;
-  color: ${t.fg};
+  color: #FFF;
   font-family: ${t.fontDisplay};
   font-size: clamp(2.5rem, 6vw, 3.75rem);
   font-weight: 600;
@@ -112,7 +112,7 @@ const heroTitle = css`
 const heroSub = css`
   max-width: 440px;
   margin: 0 auto;
-  color: ${t.secondaryFg};
+  color: #FFF;
   font-size: 1.125rem;
   line-height: 1.6;
   text-wrap: pretty;

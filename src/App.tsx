@@ -8,6 +8,7 @@ import LoginPage from "./pages/login/Login";
 import MapPage from "./pages/map/Map";
 import MemoriesPage from "./pages/memories/Memories";
 import ListsPage from "./pages/list/List";
+import SpotifyPlayer from "./pages/spotify/SpotifyPlayer";
 import { supabase } from "./lib/supabase";
 
 const shell = css`
@@ -139,6 +140,8 @@ function App() {
     <TravelProvider>
       <div className={shell}>
         <NavBar current={page} onNavigate={setPage} onLogout={handleLogout} />
+
+        <SpotifyPlayer />
 
         <main className={appContent}>
           {page === "home" && <HomePage onNavigate={setPage} />}
